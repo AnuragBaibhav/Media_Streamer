@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import ShimmerCard from '../Components/ShimmerCard';
+import WatchHistory from '../Components/WatchHistory';
 
 const API_KEY = import.meta.env.VITE_YOUTUBE_API_KEY;
 
@@ -12,6 +13,7 @@ const Home = ({
   nextPageToken,
   prevPageToken,
   currentPage,
+  onWatch,
 }) => {
   const [videos, setVideos] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -28,14 +30,21 @@ const Home = ({
       if (pageToken) url += `&pageToken=${pageToken}`;
       try {
         const res = await fetch(url);
+        if (!res.ok) {
+          const errorText = await res.text();
+          setError(`API error: ${res.status} ${res.statusText}\n${errorText}`);
+          setVideos([]);
+          setLoading(false);
+          return;
+        }
         const data = await res.json();
         if (ignore) return;
         setVideos(data.items || []);
         setLoading(false);
         if (onTokens) onTokens(data.nextPageToken, data.prevPageToken);
-      } catch {
+      } catch (err) {
         if (ignore) return;
-        setError('Failed to fetch videos');
+        setError('Failed to fetch videos: ' + err.message);
         setLoading(false);
       }
     };
@@ -81,7 +90,8 @@ const Home = ({
           <div
             key={video.id.videoId}
             className="bg-zinc-900 rounded-lg shadow hover:shadow-lg transition border border-zinc-800 cursor-pointer"
-            onClick={() =>
+            onClick={() => {
+              if (onWatch) onWatch(video.snippet.title);
               navigate(`/watch?v=${video.id.videoId}`, {
                 state: {
                   videoId: video.id.videoId,
@@ -92,8 +102,8 @@ const Home = ({
                     video.snippet.thumbnails.high?.url ||
                     video.snippet.thumbnails.medium.url,
                 },
-              })
-            }
+              });
+            }}
           >
             <img
               src={video.snippet.thumbnails.medium.url}
@@ -127,6 +137,10 @@ const Home = ({
         >
           Next
         </button>
+      </div>
+      {/* Show WatchHistory below video grid on home page */}
+      <div className="mt-8">
+        <WatchHistory history={typeof onWatch === 'function' ? [] : onWatch} onDelete={() => {}} />
       </div>
     </div>
   );
