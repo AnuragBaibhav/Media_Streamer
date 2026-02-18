@@ -12,7 +12,7 @@ const Sidebar = () => {
   ];
 
   return (
-    <aside className="h-full w-48 bg-black shadow-md flex flex-col py-4 border-r border-zinc-800 min-w-[3.5rem] sm:min-w-[12rem]">
+    <aside className="h-full w-48 bg-black shadow-md flex flex-col py-4 border-r border-zinc-800 min-w-\[3.5rem] sm:min-w-\[12rem]">
       {navItems.map(item => (
         <NavLink
           key={item.name}

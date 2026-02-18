@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import ShimmerCard from '../Components/ShimmerCard';
 
 const API_KEY = import.meta.env.VITE_YOUTUBE_API_KEY;
@@ -15,6 +16,7 @@ const Home = ({
   const [videos, setVideos] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const navigate = useNavigate();
 
   useEffect(() => {
     if (!searchQuery) return;
@@ -78,7 +80,20 @@ const Home = ({
         {videos.map(video => (
           <div
             key={video.id.videoId}
-            className="bg-zinc-900 rounded-lg shadow hover:shadow-lg transition border border-zinc-800"
+            className="bg-zinc-900 rounded-lg shadow hover:shadow-lg transition border border-zinc-800 cursor-pointer"
+            onClick={() =>
+              navigate(`/watch?v=${video.id.videoId}`, {
+                state: {
+                  videoId: video.id.videoId,
+                  title: video.snippet.title,
+                  channel: video.snippet.channelTitle,
+                  description: video.snippet.description,
+                  thumbnail:
+                    video.snippet.thumbnails.high?.url ||
+                    video.snippet.thumbnails.medium.url,
+                },
+              })
+            }
           >
             <img
               src={video.snippet.thumbnails.medium.url}
